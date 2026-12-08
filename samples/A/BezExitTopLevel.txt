@@ -1,0 +1,76 @@
+// Made-up submission: top-level statements; Exit prints the text but the loop never ends.
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+Dodavka dodavka = new Dodavka();
+dodavka.PridajBalik(new Balik { Kod = "P1", HmotnostKg = 4, Doruceny = true });
+dodavka.PridajBalik(new Balik { Kod = "P2", HmotnostKg = 12, Doruceny = false });
+dodavka.PridajBalik(new Balik { Kod = "P3", HmotnostKg = 7, Doruceny = false });
+
+Console.WriteLine("Príkazy: All, Pending, Load, Deliver, Exit");
+while (true)
+{
+    Console.Write("Zadaj príkaz: ");
+    string prikaz = Console.ReadLine();
+    if (prikaz == "All") dodavka.VypisVsetky();
+    else if (prikaz == "Pending") dodavka.VypisNedorucene();
+    else if (prikaz == "Load") Console.WriteLine("V dodávke zostáva: " + dodavka.ZostavajucaHmotnost() + " kg");
+    else if (prikaz == "Deliver")
+    {
+        Console.Write("Zadaj kód balíka: ");
+        dodavka.Dorucit(Console.ReadLine());
+    }
+    else if (prikaz == "Exit") Console.WriteLine("Koniec programu.");
+    else Console.WriteLine("Neznámy príkaz.");
+}
+
+class Balik
+{
+    public string Kod;
+    public int HmotnostKg;
+    public bool Doruceny;
+
+    public void VypisInfo()
+    {
+        Console.WriteLine(Kod + ", " + HmotnostKg + " kg, " + (Doruceny ? "doručený" : "nedoručený"));
+    }
+}
+
+class Dodavka
+{
+    public List<Balik> Baliky = new List<Balik>();
+
+    public void PridajBalik(Balik balik) { Baliky.Add(balik); }
+
+    public void VypisVsetky()
+    {
+        for (int i = 0; i < Baliky.Count; i++) Baliky[i].VypisInfo();
+    }
+
+    public void VypisNedorucene()
+    {
+        for (int i = 0; i < Baliky.Count; i++)
+            if (!Baliky[i].Doruceny) Baliky[i].VypisInfo();
+    }
+
+    public int ZostavajucaHmotnost()
+    {
+        int sucet = 0;
+        for (int i = 0; i < Baliky.Count; i++)
+            if (!Baliky[i].Doruceny) sucet += Baliky[i].HmotnostKg;
+        return sucet;
+    }
+
+    public void Dorucit(string kod)
+    {
+        for (int i = 0; i < Baliky.Count; i++)
+        {
+            if (Baliky[i].Kod == kod)
+            {
+                if (Baliky[i].Doruceny) Console.WriteLine("Balík " + kod + " už bol doručený.");
+                else { Baliky[i].Doruceny = true; Console.WriteLine("Balík " + kod + " je doručený."); }
+                return;
+            }
+        }
+        Console.WriteLine("Balík " + kod + " sa v dodávke nenachádza.");
+    }
+}

@@ -1,0 +1,15 @@
+# Self-test for variant A: the total each made-up sample in samples/A must get (dotnet run -- selftest).
+Vzor                  100
+InyStylSpravne        100
+InePomenovanieVsetko  100
+Nekompiluje           0
+Rozbite               0
+Napevno               74
+TypickeChyby          82.5
+NovyObjektVMenu       98.5
+DorucitCitaVstup      99
+BezExitTopLevel       99
+Rekurzia              32
+PrazdneVetvy          17
+TypickeChybyLate      66      # TypickeChyby handed in late: 80 % of 82.5
+FormatVZoznamoch      90.5    # each mistake costs once: list format 1.5 + 2, VypisInfo not used 3, no P9 message 3

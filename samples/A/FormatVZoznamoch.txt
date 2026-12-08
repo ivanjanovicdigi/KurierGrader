@@ -1,0 +1,153 @@
+// Made-up sample: a mistake must cost points only once.
+//  - HmotnostKg is double: full points.
+//  - VypisVsetky and VypisNedorucene print the line themselves in their own format ("P1 4 True"):
+//    the format costs points only in the check with the assignment's packages; the check with
+//    other packages looks only at which packages are printed.
+//  - Dorucit prints nothing for a package that isn't in the van: only "správa" loses points,
+//    not "nič nezmení" or "každá správa iba raz".
+using System;
+using System.Collections.Generic;
+
+class Balik
+{
+    public string Kod;
+    public double HmotnostKg;
+    public bool Doruceny;
+
+    public void VypisInfo()
+    {
+        string stav = "nedoručený";
+        if (Doruceny)
+        {
+            stav = "doručený";
+        }
+        Console.WriteLine(Kod + ", " + HmotnostKg + " kg, " + stav);
+    }
+}
+
+class Dodavka
+{
+    public List<Balik> Baliky = new List<Balik>();
+
+    public void PridajBalik(Balik balik)
+    {
+        Baliky.Add(balik);
+    }
+
+    public void VypisVsetky()
+    {
+        foreach (Balik balik in Baliky)
+        {
+            Console.WriteLine(balik.Kod + " " + balik.HmotnostKg + " " + balik.Doruceny);
+        }
+    }
+
+    public void VypisNedorucene()
+    {
+        foreach (Balik balik in Baliky)
+        {
+            if (!balik.Doruceny)
+            {
+                Console.WriteLine(balik.Kod + " " + balik.HmotnostKg + " " + balik.Doruceny);
+            }
+        }
+    }
+
+    public double ZostavajucaHmotnost()
+    {
+        double sucet = 0;
+        foreach (Balik balik in Baliky)
+        {
+            if (!balik.Doruceny)
+            {
+                sucet = sucet + balik.HmotnostKg;
+            }
+        }
+        return sucet;
+    }
+
+    public void Dorucit(string kod)
+    {
+        foreach (Balik balik in Baliky)
+        {
+            if (balik.Kod == kod)
+            {
+                if (balik.Doruceny)
+                {
+                    Console.WriteLine("Balík " + kod + " už bol doručený.");
+                }
+                else
+                {
+                    balik.Doruceny = true;
+                    Console.WriteLine("Balík " + kod + " je doručený.");
+                }
+                return;
+            }
+        }
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+        Dodavka dodavka = new Dodavka();
+
+        Balik p1 = new Balik();
+        p1.Kod = "P1";
+        p1.HmotnostKg = 4;
+        p1.Doruceny = true;
+        dodavka.PridajBalik(p1);
+
+        Balik p2 = new Balik();
+        p2.Kod = "P2";
+        p2.HmotnostKg = 12;
+        p2.Doruceny = false;
+        dodavka.PridajBalik(p2);
+
+        Balik p3 = new Balik();
+        p3.Kod = "P3";
+        p3.HmotnostKg = 7;
+        p3.Doruceny = false;
+        dodavka.PridajBalik(p3);
+
+        Console.WriteLine("Príkazy: All, Pending, Load, Deliver, Exit");
+
+        bool bezi = true;
+        while (bezi)
+        {
+            Console.Write("Zadaj príkaz: ");
+            string prikaz = Console.ReadLine();
+
+            if (prikaz == "All")
+            {
+                dodavka.VypisVsetky();
+            }
+            else if (prikaz == "Pending")
+            {
+                dodavka.VypisNedorucene();
+            }
+            else if (prikaz == "Load")
+            {
+                Console.WriteLine("V dodávke zostáva: " + dodavka.ZostavajucaHmotnost() + " kg");
+            }
+            else if (prikaz == "Deliver")
+            {
+                Console.Write("Zadaj kód balíka: ");
+                string kod = Console.ReadLine();
+                dodavka.Dorucit(kod);
+            }
+            else if (prikaz == "Exit")
+            {
+                Console.WriteLine("Koniec programu.");
+                bezi = false;
+            }
+            else
+            {
+                Console.WriteLine("Neznámy príkaz.");
+            }
+        }
+    }
+}

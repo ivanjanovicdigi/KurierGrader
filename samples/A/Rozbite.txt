@@ -1,0 +1,10 @@
+Toto je môj kód, nestihol som ho dokončiť.
+
+class Balik
+{
+    public string Kod
+    public int HmotnostKg;
+
+    public void VypisInfo(
+    {
+        Console.WriteLine(Kod + ", " + HmotnostKg + " kg"

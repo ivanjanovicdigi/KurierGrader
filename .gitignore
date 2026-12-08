@@ -1,0 +1,9 @@
+# KurierGrader
+bin/
+obj/
+.vs/
+.vscode/
+# student data never goes to git: submissions and everything the grader writes
+submissions/
+output-*/
+*.zip

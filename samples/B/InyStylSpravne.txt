@@ -1,0 +1,148 @@
+// Made-up submission: correct, but in another style (properties, constructors, foreach, switch, $"...").
+using System;
+using System.Collections.Generic;
+
+namespace Kurier
+{
+    public class Zakaznik
+    {
+        public string Meno { get; }
+        public string Mesto { get; }
+
+        public Zakaznik(string meno, string mesto)
+        {
+            Meno = meno;
+            Mesto = mesto;
+        }
+    }
+
+    public class Balik
+    {
+        public string Kod { get; set; }
+        public int HmotnostKg { get; set; }
+        public bool Doruceny { get; set; }
+        public Zakaznik Prijemca { get; set; }
+
+        public Balik(string kod, int hmotnostKg, bool doruceny, Zakaznik prijemca)
+        {
+            Kod = kod;
+            HmotnostKg = hmotnostKg;
+            Doruceny = doruceny;
+            Prijemca = prijemca;
+        }
+
+        public void VypisInfo()
+        {
+            string stav = Doruceny ? "doručený" : "nedoručený";
+            Console.WriteLine($"{Kod}, {HmotnostKg} kg, {stav}, {Prijemca.Meno}, {Prijemca.Mesto}");
+        }
+    }
+
+    public class Dodavka
+    {
+        public List<Balik> Baliky { get; } = new List<Balik>();
+
+        public void PridajBalik(Balik balik) => Baliky.Add(balik);
+
+        public void VypisVsetky()
+        {
+            foreach (Balik b in Baliky) b.VypisInfo();
+        }
+
+        public void VypisNedorucene()
+        {
+            foreach (Balik b in Baliky)
+                if (!b.Doruceny) b.VypisInfo();
+        }
+
+        public int ZostavajucaHmotnost()
+        {
+            int kg = 0;
+            foreach (Balik b in Baliky)
+                if (!b.Doruceny) kg += b.HmotnostKg;
+            return kg;
+        }
+
+        public void Dorucit(string kod)
+        {
+            Balik? najdeny = null;
+            foreach (Balik b in Baliky)
+                if (b.Kod == kod) najdeny = b;
+
+            if (najdeny == null)
+                Console.WriteLine($"Balík {kod} sa v dodávke nenachádza.");
+            else if (najdeny.Doruceny)
+                Console.WriteLine($"Balík {kod} už bol doručený.");
+            else
+            {
+                najdeny.Doruceny = true;
+                Console.WriteLine($"Balík {kod} je doručený.");
+            }
+        }
+
+        public void VypisDoMesta(string mesto)
+        {
+            int pocet = 0;
+            foreach (Balik b in Baliky)
+            {
+                if (b.Doruceny || b.Prijemca.Mesto != mesto) continue;
+                b.VypisInfo();
+                pocet++;
+            }
+            if (pocet == 0) Console.WriteLine($"Do mesta {mesto} nevezieme žiadny balík.");
+        }
+
+        public void VypisNajtazsi()
+        {
+            Balik? max = null;
+            foreach (Balik b in Baliky)
+                if (!b.Doruceny && (max == null || b.HmotnostKg > max.HmotnostKg)) max = b;
+
+            if (max != null) max.VypisInfo();
+            else Console.WriteLine("Všetky balíky sú doručené.");
+        }
+    }
+
+    class Program
+    {
+        static void Main()
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            var jan = new Zakaznik("Ján Kováč", "Nitra");
+            var eva = new Zakaznik("Eva Malá", "Trnava");
+            var igor = new Zakaznik("Igor Tóth", "Nitra");
+
+            var dodavka = new Dodavka();
+            dodavka.PridajBalik(new Balik("P1", 4, true, jan));
+            dodavka.PridajBalik(new Balik("P2", 12, false, eva));
+            dodavka.PridajBalik(new Balik("P3", 7, false, igor));
+
+            Console.WriteLine("Príkazy: All, Pending, Load, Deliver, City, Max, Exit");
+            bool koniec = false;
+            while (!koniec)
+            {
+                Console.Write("Zadaj príkaz: ");
+                switch (Console.ReadLine())
+                {
+                    case "All": dodavka.VypisVsetky(); break;
+                    case "Pending": dodavka.VypisNedorucene(); break;
+                    case "Load": Console.WriteLine($"V dodávke zostáva: {dodavka.ZostavajucaHmotnost()} kg"); break;
+                    case "Deliver":
+                        Console.Write("Zadaj kód balíka: ");
+                        dodavka.Dorucit(Console.ReadLine());
+                        break;
+                    case "City":
+                        Console.Write("Zadaj mesto: ");
+                        dodavka.VypisDoMesta(Console.ReadLine());
+                        break;
+                    case "Max": dodavka.VypisNajtazsi(); break;
+                    case "Exit":
+                        Console.WriteLine("Koniec programu.");
+                        koniec = true;
+                        break;
+                    default: Console.WriteLine("Neznámy príkaz."); break;
+                }
+            }
+        }
+    }
+}

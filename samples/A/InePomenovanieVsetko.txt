@@ -1,0 +1,116 @@
+// Made-up submission: correct, but every class, property and function has another name.
+using System;
+using System.Collections.Generic;
+
+class Zasielka
+{
+    public string Oznacenie;
+    public int Vaha;
+    public bool JeDoruceny;
+
+    public void Popis()
+    {
+        if (JeDoruceny)
+            Console.WriteLine(Oznacenie + ", " + Vaha + " kg, doručený");
+        else
+            Console.WriteLine(Oznacenie + ", " + Vaha + " kg, nedoručený");
+    }
+}
+
+class Auto
+{
+    public List<Zasielka> Nalozene = new List<Zasielka>();
+
+    public void Nalozit(Zasielka z)
+    {
+        Nalozene.Add(z);
+    }
+
+    public void Zobraz()
+    {
+        for (int i = 0; i < Nalozene.Count; i++)
+            Nalozene[i].Popis();
+    }
+
+    public void ZobrazCakajuce()
+    {
+        for (int i = 0; i < Nalozene.Count; i++)
+            if (!Nalozene[i].JeDoruceny)
+                Nalozene[i].Popis();
+    }
+
+    public int Zvysok()
+    {
+        int kg = 0;
+        for (int i = 0; i < Nalozene.Count; i++)
+            if (!Nalozene[i].JeDoruceny)
+                kg += Nalozene[i].Vaha;
+        return kg;
+    }
+
+    public void Odovzdaj(string oznacenie)
+    {
+        for (int i = 0; i < Nalozene.Count; i++)
+        {
+            if (Nalozene[i].Oznacenie == oznacenie)
+            {
+                if (Nalozene[i].JeDoruceny)
+                {
+                    Console.WriteLine("Balík " + oznacenie + " už bol doručený.");
+                }
+                else
+                {
+                    Nalozene[i].JeDoruceny = true;
+                    Console.WriteLine("Balík " + oznacenie + " je doručený.");
+                }
+                return;
+            }
+        }
+        Console.WriteLine("Balík " + oznacenie + " sa v dodávke nenachádza.");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Auto auto = new Auto();
+
+        Zasielka a = new Zasielka();
+        a.Oznacenie = "P1";
+        a.Vaha = 4;
+        a.JeDoruceny = true;
+        auto.Nalozit(a);
+
+        Zasielka b = new Zasielka();
+        b.Oznacenie = "P2";
+        b.Vaha = 12;
+        b.JeDoruceny = false;
+        auto.Nalozit(b);
+
+        Zasielka c = new Zasielka();
+        c.Oznacenie = "P3";
+        c.Vaha = 7;
+        c.JeDoruceny = false;
+        auto.Nalozit(c);
+
+        Console.WriteLine("Príkazy: All, Pending, Load, Deliver, Exit");
+        string vstup = "";
+        while (vstup != "Exit")
+        {
+            Console.Write("Zadaj príkaz: ");
+            vstup = Console.ReadLine();
+            if (vstup == "All") auto.Zobraz();
+            else if (vstup == "Pending") auto.ZobrazCakajuce();
+            else if (vstup == "Load") Console.WriteLine("V dodávke zostáva: " + auto.Zvysok() + " kg");
+            else if (vstup == "Deliver")
+            {
+                Console.Write("Zadaj kód balíka: ");
+                auto.Odovzdaj(Console.ReadLine());
+            }
+            else if (vstup == "Exit") Console.WriteLine("Koniec programu.");
+            else Console.WriteLine("Neznámy príkaz.");
+        }
+    }
+}

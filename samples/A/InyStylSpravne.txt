@@ -1,0 +1,97 @@
+// Made-up submission: correct, but in another style (properties, constructors, foreach, switch, $"...").
+using System;
+using System.Collections.Generic;
+
+namespace Kurier
+{
+    public class Balik
+    {
+        public string Kod { get; set; }
+        public int HmotnostKg { get; set; }
+        public bool Doruceny { get; set; }
+
+        public Balik(string kod, int hmotnostKg, bool doruceny)
+        {
+            Kod = kod;
+            HmotnostKg = hmotnostKg;
+            Doruceny = doruceny;
+        }
+
+        public void VypisInfo() => Console.WriteLine($"{Kod}, {HmotnostKg} kg, {(Doruceny ? "doručený" : "nedoručený")}");
+    }
+
+    public class Dodavka
+    {
+        public List<Balik> Baliky { get; } = new();
+
+        public void PridajBalik(Balik balik) => Baliky.Add(balik);
+
+        public void VypisVsetky()
+        {
+            foreach (var b in Baliky) b.VypisInfo();
+        }
+
+        public void VypisNedorucene()
+        {
+            foreach (var b in Baliky)
+                if (!b.Doruceny) b.VypisInfo();
+        }
+
+        public int ZostavajucaHmotnost()
+        {
+            int spolu = 0;
+            foreach (var b in Baliky)
+                if (!b.Doruceny) spolu += b.HmotnostKg;
+            return spolu;
+        }
+
+        public void Dorucit(string kod)
+        {
+            foreach (var b in Baliky)
+            {
+                if (b.Kod != kod) continue;
+                if (b.Doruceny)
+                {
+                    Console.WriteLine($"Balík {kod} už bol doručený.");
+                    return;
+                }
+                b.Doruceny = true;
+                Console.WriteLine($"Balík {kod} je doručený.");
+                return;
+            }
+            Console.WriteLine($"Balík {kod} sa v dodávke nenachádza.");
+        }
+    }
+
+    internal class Program
+    {
+        static void Main()
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            var dodavka = new Dodavka();
+            dodavka.PridajBalik(new Balik("P1", 4, true));
+            dodavka.PridajBalik(new Balik("P2", 12, false));
+            dodavka.PridajBalik(new Balik("P3", 7, false));
+
+            Console.WriteLine("Príkazy: All, Pending, Load, Deliver, Exit");
+            while (true)
+            {
+                Console.Write("Zadaj príkaz: ");
+                switch (Console.ReadLine())
+                {
+                    case "All": dodavka.VypisVsetky(); break;
+                    case "Pending": dodavka.VypisNedorucene(); break;
+                    case "Load": Console.WriteLine($"V dodávke zostáva: {dodavka.ZostavajucaHmotnost()} kg"); break;
+                    case "Deliver":
+                        Console.Write("Zadaj kód balíka: ");
+                        dodavka.Dorucit(Console.ReadLine());
+                        break;
+                    case "Exit":
+                        Console.WriteLine("Koniec programu.");
+                        return;
+                    default: Console.WriteLine("Neznámy príkaz."); break;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Self-test for variant B: the total each made-up sample in samples/B must get (dotnet run -- selftest).
+Vzor                  100
+InyStylSpravne        100
+Nekompiluje           0
+Napevno               76
+TypickeChyby          91.5
+PrijemcaBezMena       95
+BezZakaznika          96.5
+TypickeChybyLate      73.2    # TypickeChyby handed in late: 80 % of 91.5

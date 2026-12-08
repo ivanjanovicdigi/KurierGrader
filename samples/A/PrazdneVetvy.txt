@@ -1,0 +1,44 @@
+namespace Kurier;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        List<balik> baliky = new List<balik>();
+
+        Console.WriteLine("Príkazy: All, Pending, Load, Deliver, Exit");
+        while (true)
+        {
+            string vstup = Console.ReadLine();
+
+            if (vstup == "All")
+            {
+            }
+            else if (vstup == "Pending")
+            {
+            }
+            else if (vstup == "Load")
+            {
+            }
+            else if (vstup == "Deliver")
+            {
+            }
+            else if (vstup == "Exit")
+            {
+                Console.WriteLine("Koniec programu.");
+                break;
+            }
+            else
+            {
+                Console.WriteLine("Neznámy príkaz.");
+            }
+        }
+    }
+}
+
+class balik
+{
+    public string kod;
+    public int hmotnost;
+    public bool doruceny;
+}
